@@ -455,3 +455,4 @@ html.intro-on { overflow: hidden; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .head3d canvas { height: 340px; }
 @media (max-width: 420px) { .head3d canvas { height: 290px; } }
+.head3d-badge { transition: opacity .2s; }

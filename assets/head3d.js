@@ -11,6 +11,7 @@
   var INK = '#1b1c3d';
   var SX = 0.86, SY = 1.0, SZ = 1.08;
   var TONES = ['#2a211c', '#3b2e26', '#4a3a30', '#5d4a3d'];
+  var HAIR = ['#1f1814', '#2b211b', '#352820']; // echtes Resthaar etwas dunkler und dichter
   var pts = [], N = 9000, golden = Math.PI * (3 - Math.sqrt(5));
 
   function hairline(phi) {
@@ -24,10 +25,18 @@
     var d = y - hairline(Math.atan2(x, z));
     if (d < -0.05) continue;
     if (d < 0.07 && Math.random() > (d + 0.05) / 0.12) continue;
-    var j = 1.006 + Math.random() * 0.01, s = 1 + ((Math.random() * 4) | 0);
-    pts.push({ x: x * j * SX, y: y * j * SY, z: z * j * SZ, s: s,
-      o: (s - 1) / 4 + Math.random() / 4,           // Zeitpunkt, an dem der Punkt erscheint
-      t: TONES[(Math.random() * 4) | 0], r: 0.7 + Math.random() * 0.8 });
+    var phi = Math.abs(Math.atan2(x, z));
+    // Resthaar: Haarkranz an den Seiten und hinten (Glatze nur oben)
+    var rim = 0.38 + 0.04 * Math.sin(phi * 5) - 0.04 * (phi / Math.PI);
+    var rest = phi > 0.95 && y < rim + (Math.random() - 0.5) * 0.06 && y > -0.62;
+    var copies = rest ? 4 : 1;
+    for (var c = 0; c < copies; c++) {
+      var j = 1.006 + Math.random() * 0.01, s = rest ? 0 : 1 + ((Math.random() * 4) | 0);
+      var jx = c ? (Math.random() - 0.5) * 0.07 : 0, jy = c ? (Math.random() - 0.5) * 0.07 : 0;
+      pts.push({ x: (x + jx) * j * SX, y: (y + jy) * j * SY, z: z * j * SZ, s: s,
+        t: rest ? HAIR[(Math.random() * 3) | 0] : TONES[(Math.random() * 4) | 0],
+        r: rest ? 0.9 + Math.random() * 0.8 : 0.7 + Math.random() * 0.8 });
+    }
   }
   var shell = [];
   for (var q = 0; q < 600; q++) { var yy = 1 - (q / 599) * 2, rr = Math.sqrt(1 - yy * yy), tt = golden * q; shell.push([Math.cos(tt) * rr * SX, yy * SY, Math.sin(tt) * rr * SZ]); }
@@ -59,16 +68,17 @@
   var TOTAL = T_IN + T_FILL + T_WOW + T_YAY + T_OUT, clock = 0;
 
   function draw(now) {
-    var t = clock, phase, fill, scale = 1, hop = 0;
+    var t = clock, phase, fill, scale = 1, hop = 0, sinceStep = 9999;
     if (t < T_IN) { phase = 'in'; fill = 0; scale = easeBack(t / T_IN); }
-    else if ((t -= T_IN) < T_FILL) { phase = 'fill'; fill = t / T_FILL; }
-    else if ((t -= T_FILL) < T_WOW) { phase = 'wow'; fill = 1; hop = Math.sin(Math.min(1, t / 350) * Math.PI) * 0.18; }
-    else if ((t -= T_WOW) < T_YAY) { phase = 'yay'; fill = 1; hop = Math.abs(Math.sin(t / 260)) * 0.06; }
-    else { t -= T_YAY; phase = 'out'; fill = 1; scale = 1 - easeBack(t / T_OUT) * 0.999; }
-    if (reduce) { phase = 'yay'; fill = 1; scale = 1; hop = 0; }
+    else if ((t -= T_IN) < T_FILL) { phase = 'fill'; var stepLen = T_FILL / 4, si = Math.floor(t / stepLen); sinceStep = t - si * stepLen; fill = si + 1; scale = 1 + 0.05 * Math.max(0, 1 - sinceStep / 180); }
+    else if ((t -= T_FILL) < T_WOW) { phase = 'wow'; fill = 4; hop = Math.sin(Math.min(1, t / 350) * Math.PI) * 0.18; }
+    else if ((t -= T_WOW) < T_YAY) { phase = 'yay'; fill = 4; hop = Math.abs(Math.sin(t / 260)) * 0.06; }
+    else { t -= T_YAY; phase = 'out'; fill = 4; scale = 1 - easeBack(t / T_OUT) * 0.999; }
+    if (reduce) { phase = 'yay'; fill = 4; scale = 1; hop = 0; }
 
-    var session = Math.min(4, Math.max(1, Math.ceil(fill * 4)));
+    var session = Math.min(4, Math.max(1, fill));
     if (badge && badge.textContent !== String(session)) badge.textContent = session;
+    if (badge) badge.parentNode.style.opacity = phase === 'in' ? '0' : '1';
 
     if (!drag && !reduce) {
       var target = phase === 'fill' ? 0.55 * Math.sin(now * 0.0011) : 0;
@@ -110,12 +120,12 @@
     // Pigmentpunkte
     for (var k = 0; k < pts.length; k++) {
       var p = pts[k];
-      if (p.o > fill) continue;
+      if (p.s > fill) continue;
       var X = p.x * cyw + p.z * syw, Z = -p.x * syw + p.z * cyw;
       var Y = p.y * cp - Z * sp; Z = p.y * sp + Z * cp;
-      if (Z < 0.02) continue;
-      var pop = Math.min(1, (fill - p.o) * 25);
-      ctx.globalAlpha = Math.min(1, Z * 1.6) * pop;
+      if (Z < (p.s === 0 ? -0.05 : 0.02)) continue;
+      var pop = p.s === fill && phase === 'fill' ? Math.min(1, sinceStep / 120) : 1;
+      ctx.globalAlpha = (p.s === 0 ? Math.min(1, 0.55 + Z) : Math.min(1, Z * 1.6)) * pop;
       ctx.fillStyle = p.t;
       ctx.beginPath(); ctx.arc(cx + X * R, cy - Y * R, p.r * (0.6 + Z * 0.55) * (R / 150) * (0.6 + pop * 0.4), 0, 7); ctx.fill();
     }
@@ -128,7 +138,7 @@
       var b = surf(side * 0.3, phase === 'wow' ? 0.1 : (phase === 'yay' ? 0.02 : -0.02));
       // Augenbrauen
       line(R * 0.045); ctx.beginPath();
-      var bw = R * 0.13 * sq, tilt = phase === 'fill' ? side * R * 0.03 : 0;
+      var bw = R * 0.13 * sq, tilt = (phase === 'fill' || phase === 'in') ? -side * R * 0.025 : 0;
       ctx.moveTo(b[0] - bw, b[1] + tilt); ctx.quadraticCurveTo(b[0], b[1] - R * (phase === 'wow' ? 0.08 : 0.04), b[0] + bw, b[1] - tilt); ctx.stroke();
       if (phase === 'yay') { // glückliche Augen ^ ^
         line(R * 0.045); ctx.beginPath(); ctx.moveTo(e[0] - R * 0.1 * sq, e[1] + R * 0.03); ctx.quadraticCurveTo(e[0], e[1] - R * 0.11, e[0] + R * 0.1 * sq, e[1] + R * 0.03); ctx.stroke();
@@ -156,13 +166,19 @@
         ctx.fillStyle = 'rgba(240,110,120,.45)';
         [-1, 1].forEach(function (s) { var c = surf(s * 0.5, -0.42); if (c[2] > 0.1) { ctx.beginPath(); ctx.ellipse(c[0], c[1], R * 0.09 * sq, R * 0.05, 0, 0, 7); ctx.fill(); } });
       } else {
-        ctx.beginPath(); ctx.moveTo(m[0] - R * 0.1 * sq, m[1]); ctx.quadraticCurveTo(m[0], m[1] - R * 0.03, m[0] + R * 0.1 * sq, m[1] + R * 0.01); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(m[0] - R * 0.11 * sq, m[1] - R * 0.01); ctx.quadraticCurveTo(m[0], m[1] + R * 0.06, m[0] + R * 0.11 * sq, m[1] - R * 0.01); ctx.stroke();
       }
     }
     ctx.restore();
     headPath(); line(R * 0.04); ctx.stroke(); // Comic-Kontur
 
     // Effekte
+    if (phase === 'fill' && sinceStep < 260) { // „Pam!“ bei jeder Sitzung
+      var k2 = sinceStep / 260; line(R * 0.03); ctx.globalAlpha = 1 - k2;
+      for (var a2 = 0; a2 < 10; a2++) { var an2 = a2 / 10 * Math.PI * 2 - Math.PI / 2, ra = R * (1.12 + k2 * 0.15), rb = R * (1.22 + k2 * 0.25);
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(an2) * ra, cy + Math.sin(an2) * ra); ctx.lineTo(cx + Math.cos(an2) * rb, cy + Math.sin(an2) * rb); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
     if (phase === 'wow') {
       line(R * 0.03);
       for (var a = 0; a < 8; a++) { var an = -Math.PI / 2 + (a - 3.5) * 0.32; var r1 = R * 1.18, r2 = R * (1.32 + 0.05 * Math.sin(now / 60 + a));
