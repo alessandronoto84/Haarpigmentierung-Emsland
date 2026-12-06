@@ -12,7 +12,7 @@
   var SX = 0.86, SY = 1.0, SZ = 1.08;
   var TONES = ['#2a211c', '#3b2e26', '#4a3a30', '#5d4a3d'];
   var HAIR = ['#1f1814', '#2b211b', '#352820']; // echtes Resthaar etwas dunkler und dichter
-  var pts = [], N = 9000, golden = Math.PI * (3 - Math.sqrt(5));
+  var pts = [], N = 7000, golden = Math.PI * (3 - Math.sqrt(5));
 
   function hairline(phi) {
     var a = Math.abs(phi);
@@ -29,13 +29,13 @@
     // Resthaar: Haarkranz an den Seiten und hinten (Glatze nur oben)
     var rim = 0.38 + 0.04 * Math.sin(phi * 5) - 0.04 * (phi / Math.PI);
     var rest = phi > 0.95 && y < rim + (Math.random() - 0.5) * 0.06 && y > -0.62;
-    var copies = rest ? 4 : 1;
+    var copies = 4; // oben: je Sitzung eine Lage, nach Sitzung 4 so dicht wie das Resthaar
     for (var c = 0; c < copies; c++) {
-      var j = 1.006 + Math.random() * 0.01, s = rest ? 0 : 1 + ((Math.random() * 4) | 0);
+      var j = 1.006 + Math.random() * 0.01, s = rest ? 0 : c + 1;
       var jx = c ? (Math.random() - 0.5) * 0.07 : 0, jy = c ? (Math.random() - 0.5) * 0.07 : 0;
       pts.push({ x: (x + jx) * j * SX, y: (y + jy) * j * SY, z: z * j * SZ, s: s,
-        t: rest ? HAIR[(Math.random() * 3) | 0] : TONES[(Math.random() * 4) | 0],
-        r: rest ? 0.9 + Math.random() * 0.8 : 0.7 + Math.random() * 0.8 });
+        t: rest || c >= 2 ? HAIR[(Math.random() * 3) | 0] : TONES[(Math.random() * 4) | 0],
+        r: 0.9 + Math.random() * 0.8 });
     }
   }
   var shell = [];
