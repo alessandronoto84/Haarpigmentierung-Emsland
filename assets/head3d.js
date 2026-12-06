@@ -10,33 +10,31 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var INK = '#1b1c3d';
   var SX = 0.86, SY = 1.0, SZ = 1.08;
-  var TONES = ['#2a211c', '#3b2e26', '#4a3a30', '#5d4a3d'];
-  var HAIR = ['#1f1814', '#2b211b', '#352820']; // echtes Resthaar etwas dunkler und dichter
-  var pts = [], N = 7000, golden = Math.PI * (3 - Math.sqrt(5));
+  // Gleichmäßiges Raster wie echte, kurz geschorene Stoppeln (Fibonacci-Gitter, ohne Zufallsklumpen)
+  var pts = [], N = 26000, golden = Math.PI * (3 - Math.sqrt(5));
+  var TONE4 = ['#4a3a30', '#3b2e26', '#2b211b', '#1f1814']; // Ton je Sitzungs-Lage, zusammen = Resthaar
 
   function hairline(phi) {
     var a = Math.abs(phi);
     return 0.2 + 0.17 * Math.exp(-Math.pow(a - 0.62, 2) / 0.035) - 0.62 * Math.pow(a / Math.PI, 2);
   }
   for (var i = 0; i < N; i++) {
-    var y = Math.max(-1, Math.min(1, 1 - (i / (N - 1)) * 2 + (Math.random() - 0.5) * 0.004));
-    var r = Math.sqrt(1 - y * y), th = golden * i + (Math.random() - 0.5) * 0.35;
+    var y = 1 - (i / (N - 1)) * 2;
+    var r = Math.sqrt(1 - y * y), th = golden * i;
     var x = Math.cos(th) * r, z = Math.sin(th) * r;
     var d = y - hairline(Math.atan2(x, z));
-    if (d < -0.05) continue;
-    if (d < 0.07 && Math.random() > (d + 0.05) / 0.12) continue;
+    if (d < -0.02) continue;
+    // weicher, aber sauberer Haaransatz: Lagen dünnen sich zur Stirn hin aus
+    var hsh = Math.imul(i ^ (i >>> 16), 0x45d9f3b); hsh = Math.imul(hsh ^ (hsh >>> 16), 0x45d9f3b); hsh ^= hsh >>> 16;
+    var layer = (hsh >>> 0) % 4; // gleichmäßig verteilt, ohne Spiralmuster
+    if (d < 0.04 && layer >= Math.floor((d + 0.02) / 0.06 * 4)) continue;
     var phi = Math.abs(Math.atan2(x, z));
     // Resthaar: Haarkranz an den Seiten und hinten (Glatze nur oben)
     var rim = 0.38 + 0.04 * Math.sin(phi * 5) - 0.04 * (phi / Math.PI);
-    var rest = phi > 0.95 && y < rim + (Math.random() - 0.5) * 0.06 && y > -0.62;
-    var copies = 4; // oben: je Sitzung eine Lage, nach Sitzung 4 so dicht wie das Resthaar
-    for (var c = 0; c < copies; c++) {
-      var j = 1.006 + Math.random() * 0.01, s = rest ? 0 : c + 1;
-      var jx = c ? (Math.random() - 0.5) * 0.07 : 0, jy = c ? (Math.random() - 0.5) * 0.07 : 0;
-      pts.push({ x: (x + jx) * j * SX, y: (y + jy) * j * SY, z: z * j * SZ, s: s,
-        t: rest || c >= 2 ? HAIR[(Math.random() * 3) | 0] : TONES[(Math.random() * 4) | 0],
-        r: 0.9 + Math.random() * 0.8 });
-    }
+    var rest = phi > 0.95 && y < rim && y > -0.62;
+    var jx = (Math.random() - 0.5) * 0.009, jy = (Math.random() - 0.5) * 0.009, jz = (Math.random() - 0.5) * 0.009; // minimale Natürlichkeit
+    pts.push({ x: (x + jx) * 1.008 * SX, y: (y + jy) * 1.008 * SY, z: (z + jz) * 1.008 * SZ,
+      s: rest ? 0 : layer + 1, t: TONE4[layer], r: 1.05 });
   }
   var shell = [];
   for (var q = 0; q < 600; q++) { var yy = 1 - (q / 599) * 2, rr = Math.sqrt(1 - yy * yy), tt = golden * q; shell.push([Math.cos(tt) * rr * SX, yy * SY, Math.sin(tt) * rr * SZ]); }
