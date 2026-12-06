@@ -452,3 +452,6 @@ html.intro-on { overflow: hidden; }
 
 /* 3D-Neigung der Fotos beim Überfahren mit der Maus */
 .tilt { transform-style: preserve-3d; transition: transform .25s ease; will-change: transform; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.head3d canvas { height: 340px; }
+@media (max-width: 420px) { .head3d canvas { height: 290px; } }

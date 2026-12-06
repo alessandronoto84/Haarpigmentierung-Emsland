@@ -2,6 +2,8 @@
 // Schlüssel = data-i18n-Attribut im HTML.
 window.I18N = {
   en: {
+    h3d_wow: "WOW!",
+    h3d_yay: "Finally a full head of hair!",
     h3d_session: "Session",
     h3d_of: "of",
     h3d_cap: "Dot by dot to full density – drag to rotate.",
@@ -146,6 +148,8 @@ window.I18N = {
   },
 
   tr: {
+    h3d_wow: "VAY!",
+    h3d_yay: "Sonunda gür saçlar!",
     h3d_session: "Seans",
     h3d_of: "/",
     h3d_cap: "Nokta nokta tam yoğunluğa – döndürmek için sürükleyin.",
@@ -290,6 +294,8 @@ window.I18N = {
   },
 
   ar: {
+    h3d_wow: "واو!",
+    h3d_yay: "أخيرًا شعر كثيف!",
     h3d_session: "الجلسة",
     h3d_of: "من",
     h3d_cap: "نقطة بنقطة نحو الكثافة الكاملة – اسحب للتدوير.",
