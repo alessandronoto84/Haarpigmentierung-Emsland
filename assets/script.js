@@ -143,3 +143,16 @@ if ("IntersectionObserver" in window && !reduceMotion) {
     requestAnimationFrame(loop);
   })(last);
 })();
+
+/* ---------- 3D-Neigung für Fotos (nur mit Maus) ---------- */
+(function tilt() {
+  if (reduceMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.querySelectorAll(".hero-img, .ba-imgs figure, .gallery figure, .about-img, .studio-img").forEach(el => {
+    el.classList.add("tilt");
+    el.addEventListener("mousemove", e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.transform = `perspective(800px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) scale(1.02)`;
+    });
+    el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+  });
+})();

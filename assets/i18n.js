@@ -2,6 +2,9 @@
 // Schlüssel = data-i18n-Attribut im HTML.
 window.I18N = {
   en: {
+    h3d_session: "Session",
+    h3d_of: "of",
+    h3d_cap: "Dot by dot to full density – drag to rotate.",
     k_studio_cap: "Find us at the “Tattoo &amp; Beyond – sieben vier null” studio, Burgstraße 12 in the centre of Lingen.",
     nav_alt: "Instead of surgery",
     v_eyebrow: "An alternative to a hair transplant",
@@ -143,6 +146,9 @@ window.I18N = {
   },
 
   tr: {
+    h3d_session: "Seans",
+    h3d_of: "/",
+    h3d_cap: "Nokta nokta tam yoğunluğa – döndürmek için sürükleyin.",
     k_studio_cap: "Bizi Lingen şehir merkezinde, Burgstraße 12’deki “Tattoo &amp; Beyond – sieben vier null” stüdyosunda bulabilirsiniz.",
     nav_alt: "Ameliyat yerine",
     v_eyebrow: "Saç ekimine alternatif",
@@ -284,6 +290,9 @@ window.I18N = {
   },
 
   ar: {
+    h3d_session: "الجلسة",
+    h3d_of: "من",
+    h3d_cap: "نقطة بنقطة نحو الكثافة الكاملة – اسحب للتدوير.",
     k_studio_cap: "تجدنا في استوديو “Tattoo &amp; Beyond – sieben vier null”، Burgstraße 12 في وسط مدينة لينغن.",
     nav_alt: "بدلًا من الجراحة",
     v_eyebrow: "بديل لزراعة الشعر",

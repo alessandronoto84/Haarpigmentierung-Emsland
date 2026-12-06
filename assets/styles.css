@@ -438,3 +438,17 @@ html.intro-on { overflow: hidden; }
   .cb-launch { width: 52px; min-height: 52px !important; padding: 0 !important; justify-content: center; border-radius: 50%; }
   .cb-launch .cb-launch-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* ================= 3D-Kopf (Methode) ================= */
+.method-side { display: grid; gap: 18px; min-width: 0; }
+.head3d { position: relative; margin: 0; background: radial-gradient(circle at 50% 40%, #ffffff 0%, #e8f1f8 70%); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 34px rgba(34,35,74,.08); overflow: hidden; }
+.head3d canvas { display: block; width: 100%; height: 320px; cursor: grab; touch-action: pan-y; }
+.head3d canvas:active { cursor: grabbing; }
+.head3d-badge { position: absolute; top: 14px; left: 14px; background: var(--navy); color: #fff; font-size: .8rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+.head3d-badge b { color: var(--blue); font-weight: 600; }
+.head3d figcaption { font-size: .85rem; color: var(--muted); text-align: center; padding: 0 14px 14px; }
+[dir="rtl"] .head3d-badge { left: auto; right: 14px; }
+@media (max-width: 420px) { .head3d canvas { height: 260px; } }
+
+/* 3D-Neigung der Fotos beim Überfahren mit der Maus */
+.tilt { transform-style: preserve-3d; transition: transform .25s ease; will-change: transform; }
