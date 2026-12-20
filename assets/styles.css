@@ -487,3 +487,7 @@ html.intro-on { overflow: hidden; }
 @media (max-width: 520px) { .topic table { font-size: .84rem; } .topic th, .topic td { padding: 8px 5px; } }
 .topic .cta-box .btn-ghost { color: #fff; border-color: rgba(255,255,255,.55); background: transparent; }
 .site-header .btn-small { white-space: nowrap; }
+.topic .more ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; }
+.topic .more li a { margin: 0; }
+.card-more { display: inline-block; margin-top: 10px; font-weight: 600; font-size: .92rem; text-decoration: none; }
+.card-more:hover { text-decoration: underline; }
