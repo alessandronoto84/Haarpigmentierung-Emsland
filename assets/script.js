@@ -156,3 +156,31 @@ if ("IntersectionObserver" in window && !reduceMotion) {
     el.addEventListener("mouseleave", () => { el.style.transform = ""; });
   });
 })();
+
+// Mythos-oder-Fakt-Karten umdrehen
+document.querySelectorAll(".flip").forEach(card => {
+  card.addEventListener("click", () => {
+    card.setAttribute("aria-pressed", card.getAttribute("aria-pressed") === "true" ? "false" : "true");
+  });
+});
+
+// Nachsorge-Zeitleiste füllt sich beim Scrollen
+(() => {
+  const tl = document.getElementById("timeline");
+  if (!tl) return;
+  const items = [...tl.querySelectorAll(".tl-item")];
+  const fill = tl.querySelector(".tl-fill");
+  if (reduceMotion) { items.forEach(i => i.classList.add("on")); fill.style.setProperty("--tl", "100%"); return; }
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const mark = window.innerHeight * 0.62;
+    const r = tl.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (mark - r.top) / r.height));
+    fill.style.setProperty("--tl", (pct * 100).toFixed(1) + "%");
+    items.forEach(it => it.classList.toggle("on", it.getBoundingClientRect().top + 12 < mark));
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+})();
